@@ -89,6 +89,7 @@ If you're using Claude or the Anthropic MCP client, add this working MCP configu
         "--directory",
         "/home/ty/Repositories/fermat-mcp",
         "run",
+        "--no-dev",
         "server.py"
       ]
     }

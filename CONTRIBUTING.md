@@ -78,9 +78,9 @@ Maintain cordial and respectful tone—even when closing or rejecting contributi
 
 ## 5. Code Style & Testing <a name="code‑style"></a>
 
+- Install development dependencies with `uv sync`.
 - Follow the style conventions laid out in the project (e.g. Black, RUFF, Flake8)
 - Run linting and formatting locally before committing:
   ```bash
-  ruff .
-  black .
-  pytest
+  uv run ruff check .
+  uv run pytest
