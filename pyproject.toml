@@ -5,7 +5,7 @@ description = "MCP Server for mathematical computation and plotting."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastmcp>=2.10.5",
+    "fastmcp>=4.2.8,<5",
     "matplotlib>=3.10.3",
     "numpy>=2.3.1",
     "smithery>=0.4.2",

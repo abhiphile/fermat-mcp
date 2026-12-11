@@ -23,10 +23,9 @@ app = FastMCP(
 
 
 async def setup():
-    # Mount each server
-    await app.import_server(mpl_mcp, prefix="mpl_mcp")
-    await app.import_server(numpy_mcp, prefix="numpy_mcp")
-    await app.import_server(sympy_mcp, prefix="sympy_mcp")
+    app.mount(mpl_mcp, namespace="mpl_mcp")
+    app.mount(numpy_mcp, namespace="numpy_mcp")
+    app.mount(sympy_mcp, namespace="sympy_mcp")
 
 
 def main():
@@ -40,13 +39,7 @@ def main():
         # container is reachable from outside.
         port = int(os.environ.get("PORT", "8081"))
         host = os.environ.get("HOST", "0.0.0.0")
-        try:
-            app.run(transport="http", host=host, port=port)
-        except TypeError:
-            # Fallback if FastMCP.run doesn't accept host/port kwargs
-            # (older versions). In that case we rely on the default HTTP
-            # binding behavior of FastMCP and assume it reads PORT itself.
-            app.run(transport="http")
+        app.run(transport="http", host=host, port=port)
     else:
         app.run(transport="stdio")
 
