@@ -46,9 +46,11 @@ This project provides a FastMCP server for mathematical computations, including 
 
 ### Requirements
 
-- Python 3.12 or higher (To install Python3.12 follow [Python Download](https://www.python.org/downloads/))
+- Python 3.13 or higher (see [Python Download](https://www.python.org/downloads/))
 
 - uv (To install uv follow [uv Installation](https://docs.astral.sh/uv/getting-started/installation/))
+
+- FastMCP 4.2.8 or newer within the 4.x series (installed by uv)
 
 #### Clone the repository
 

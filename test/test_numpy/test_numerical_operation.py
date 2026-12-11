@@ -1,4 +1,5 @@
 import pytest
+from fastmcp.exceptions import ToolError
 
 # Test data
 MATRIX_2X2 = [[1, 2], [3, 4]]
@@ -166,11 +167,10 @@ async def test_numerical_operations(client):
     assert "Unknown operation" in str(exc_info.value)
 
     # Test empty array - expect an error
-    with pytest.raises(Exception) as exc_info:
+    with pytest.raises(ToolError, match="non-finite float"):
         await client.call_tool(
             "numpy_mcp_numerical_operation", {"operation": "mean", "a": []}
         )
-    assert "Invalid structured content" in str(exc_info.value)
 
     # Test matrix multiplication dimension mismatch
     with pytest.raises(Exception) as exc_info:
