@@ -25,7 +25,7 @@ if [ ! -f "pyproject.toml" ]; then
     exit 1
 fi
 
-uv sync
+uv sync --no-dev
 
 # Start the MCP server
 echo "Starting MCP server..."
