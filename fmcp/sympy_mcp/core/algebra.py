@@ -1,11 +1,11 @@
 from typing import List, Optional, Union, Literal, get_args
 from sympy import (
-    sympify,
     simplify as _simplify,
     expand as _expand,
     factor as _factor,
     collect as _collect,
 )
+from fmcp.math_parser import parse_expression
 
 # Define operation types for type hints
 AlgebraOperation = Literal["simplify", "expand", "factor", "collect"]
@@ -59,15 +59,15 @@ def algebra_operation(
         'x**3 + x**2*(2 - z) + x*(y + 1) - 3'
     """
     # Convert string to SymPy expression if needed
-    expr_obj = sympify(expr) if isinstance(expr, str) else expr
+    expr_obj = parse_expression(expr)
 
     # Process symbols if provided
     syms_list = None
     if syms is not None:
         if isinstance(syms, (str)):
-            syms_list = [syms]
+            syms_list = [parse_expression(syms)]
         elif isinstance(syms, list):
-            syms_list = [sym for sym in syms]
+            syms_list = [parse_expression(sym) for sym in syms]
 
     # Dispatch to the appropriate operation
     if operation == "simplify":

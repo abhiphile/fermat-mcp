@@ -1,10 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from typing import Union, List
-import re
 import io
 from pydantic import BaseModel, ConfigDict
 from fastmcp.utilities.types import Image
+from fmcp.math_parser import evaluate_plot_expression
 
 
 class PlotConfig(BaseModel):
@@ -62,31 +62,11 @@ def eqn_chart(
     fig, ax = plt.subplots(figsize=(float(figsize[0]), float(figsize[1])), dpi=int(dpi))
     x = np.linspace(float(x_min), float(x_max), int(num_points))
 
-    for eq in equations:
-        eq_py = eq.replace("^", "**")
-        eq_py = re.sub(r"(\W|^)([a-z]+)\(", r"\1np.\2(", eq_py)
-
-        try:
-            y = eval(
-                eq_py,
-                {
-                    "x": x,
-                    "np": np,
-                    "sin": np.sin,
-                    "cos": np.cos,
-                    "tan": np.tan,
-                    "exp": np.exp,
-                    "log": np.log,
-                    "sqrt": np.sqrt,
-                    "pi": np.pi,
-                    "e": np.e,
-                },
-            )
-
-            # Convert numpy arrays to lists for Pydantic compatibility
-            if isinstance(y, np.ndarray):
-                y = y.tolist()
-
+    try:
+        for eq in equations:
+            y = evaluate_plot_expression(eq, x)
+            if np.isscalar(y):
+                y = np.full_like(x, y)
             ax.plot(
                 x,
                 y,
@@ -96,25 +76,20 @@ def eqn_chart(
                 alpha=float(alpha),
             )
 
-        except Exception as e:
-            print(f"Error plotting equation '{eq}': {str(e)}")
-            continue
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+        ax.grid(grid)
 
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-    ax.grid(grid)
+        if (len(equations) > 1 or legend) and any(ax.lines):
+            ax.legend()
 
-    if (len(equations) > 1 or legend) and any(ax.lines):
-        ax.legend()
-
-    plt.tight_layout()
-
-    # Always save to buffer for the return value
-    buf = io.BytesIO()
-    plt.savefig(buf, format="png", dpi=int(dpi))
-    plt.close()
-    buf.seek(0)
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=int(dpi))
+        buf.seek(0)
+    finally:
+        plt.close(fig)
 
     # If save is True, also save to a file
     if save:

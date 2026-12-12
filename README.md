@@ -116,6 +116,19 @@ If you're using Claude or the Anthropic MCP client, add this working MCP configu
 }
 ```
 
+### Mathematical expression syntax
+
+Expressions support numbers, symbols, parentheses, `+`, `-`, `*`, `/`,
+`**` (or `^`), and common functions such as `sin`, `cos`, `exp`, `log`,
+and `sqrt`. Use `pi`, `E`, `I`, and `oo` for symbolic constants; plots use
+`x`, `pi`, and `e`. Equations also accept `x = 1` and `Eq(x, 1)`.
+Python attributes, indexing, comprehensions, and arbitrary function calls
+are not supported. Expressions are limited to 1,024 characters and 256
+syntax nodes; oversized integers and exponents are rejected.
+
+These checks do not sandbox computations or prevent all resource exhaustion.
+Only expose the server to trusted clients and use deployment-level limits.
+
 ### Installing via Smithery
 
 To install Fermat MCP for local usage automatically via [Smithery](https://smithery.ai/server/@abhiphile/fermat-mcp):
