@@ -1,5 +1,6 @@
 from typing import List, Union, Literal, get_args, Any, Tuple, Optional
-from sympy import Matrix, sympify, nsimplify
+from sympy import Matrix, nsimplify
+from fmcp.math_parser import MAX_EXPRESSION_LENGTH, parse_expression
 
 # Define operation types for type hints
 MatrixOperation = Literal["create", "det", "inv", "rref", "eigenvals"]
@@ -8,11 +9,13 @@ MatrixOperation = Literal["create", "det", "inv", "rref", "eigenvals"]
 def _parse_matrix_data(data: Union[List, Tuple, str]) -> List[List[Any]]:
     """Parse matrix data from various input formats."""
     if isinstance(data, str):
+        if len(data) > MAX_EXPRESSION_LENGTH:
+            raise ValueError("Matrix input is too long")
         # Handle string input like "1 2; 3 4" or "[1, 2] [3, 4]"
         if ";" in data:
             # Handle MATLAB-style format: "1 2; 3 4"
             rows = [row.strip() for row in data.split(";") if row.strip()]
-            return [[sympify(x) for x in row.split()] for row in rows]
+            return [[parse_expression(x) for x in row.split()] for row in rows]
         else:
             # Handle list of lists format: "[1, 2] [3, 4]"
             import ast
@@ -21,26 +24,26 @@ def _parse_matrix_data(data: Union[List, Tuple, str]) -> List[List[Any]]:
                 # Try to parse as a list of lists
                 parsed = ast.literal_eval("[" + data.replace(" ", ",") + "]")
                 if all(isinstance(row, (list, tuple)) for row in parsed):
-                    return [[sympify(x) for x in row] for row in parsed]
+                    return [[parse_expression(x) for x in row] for row in parsed]
                 elif all(not isinstance(x, (list, tuple)) for x in parsed):
                     # Single row matrix
-                    return [[sympify(x) for x in parsed]]
+                    return [[parse_expression(x) for x in parsed]]
             except (ValueError, SyntaxError):
                 pass
 
             # Try space-separated values
             return [
-                [sympify(x) for x in row.split()]
+                [parse_expression(x) for x in row.split()]
                 for row in data.split("\n")
                 if row.strip()
             ]
 
     # Handle list/tuple input
     if all(isinstance(row, (list, tuple)) for row in data):
-        return [[sympify(x) for x in row] for row in data]
+        return [[parse_expression(x) for x in row] for row in data]
     elif all(not isinstance(x, (list, tuple)) for x in data):
         # Single row matrix
-        return [[sympify(x) for x in data]]
+        return [[parse_expression(x) for x in data]]
 
     raise ValueError("Invalid matrix format")
 

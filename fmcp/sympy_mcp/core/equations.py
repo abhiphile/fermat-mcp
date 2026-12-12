@@ -2,14 +2,15 @@ from typing import List, Optional, Union, Literal, get_args
 from sympy import (
     Expr,
     Symbol,
-    sympify,
     solve as _solve,
     solveset as _solveset,
     linsolve as _linsolve,
     Eq,
     FiniteSet,
+    S,
 )
 from sympy.solvers.solveset import nonlinsolve as _nonlinsolve
+from fmcp.math_parser import MAX_EXPRESSION_LENGTH, parse_expression, parse_symbol
 
 # Define operation types for type hints
 EquationOperation = Literal["solve", "solveset", "linsolve", "nonlinsolve"]
@@ -37,18 +38,20 @@ def _parse_equations(equations: Union[str, List[str]]) -> List[Expr]:
     parsed = []
     for eq in equations:
         if isinstance(eq, str):
+            if len(eq) > MAX_EXPRESSION_LENGTH:
+                raise ValueError("Equation is too long")
             # Handle both 'x + y = 1' and 'Eq(x + y, 1)' formats
             if "=" in eq and not eq.strip().startswith("Eq("):
                 left, right = eq.split("=", 1)
-                parsed.append(Eq(sympify(left), sympify(right)))
+                parsed.append(Eq(parse_expression(left), parse_expression(right)))
             else:
-                parsed.append(sympify(eq))
+                parsed.append(parse_expression(eq, allow_equation=True))
         else:
             parsed.append(eq)
     return parsed
 
 
-def _parse_symbols(symbols: Union[str, List[str], None]) -> List[Symbol]:
+def _parse_symbols(symbols: Union[str, List[str], None]) -> Optional[List[Symbol]]:
     """Parse symbols from various input formats."""
     if symbols is None:
         return None
@@ -56,7 +59,7 @@ def _parse_symbols(symbols: Union[str, List[str], None]) -> List[Symbol]:
     if not isinstance(symbols, (list, tuple)):
         symbols = [symbols]
 
-    return [sympify(sym) if isinstance(sym, str) else sym for sym in symbols]
+    return [parse_symbol(sym) for sym in symbols]
 
 
 def equation_operation(
@@ -108,6 +111,19 @@ def equation_operation(
     # Parse input equations and symbols
     eqs = _parse_equations(equations)
     syms = _parse_symbols(symbols)
+    domain_set = None
+    if domain is not None:
+        domains = {
+            "Reals": S.Reals,
+            "Complexes": S.Complexes,
+            "Integers": S.Integers,
+            "Naturals": S.Naturals,
+            "Naturals0": S.Naturals0,
+        }
+        domain_name = domain.removeprefix("S.")
+        if domain_name not in domains:
+            raise ValueError("Unsupported domain")
+        domain_set = domains[domain_name]
 
     # Handle different operations
     if operation == "solve":
@@ -120,7 +136,7 @@ def equation_operation(
                 simplify=simplify,
                 rational=rational,
                 minimal=minimal,
-                domain=domain,
+                domain=domain_set,
             )
         else:
             result = _solve(
@@ -130,7 +146,7 @@ def equation_operation(
                 simplify=simplify,
                 rational=rational,
                 minimal=minimal,
-                domain=domain,
+                domain=domain_set,
             )
 
     elif operation == "solveset":
@@ -149,20 +165,14 @@ def equation_operation(
                         _solveset(
                             eq,
                             sym,
-                            domain=domain,
-                            check=check,
-                            simplify=simplify,
-                            implicit=implicit,
+                            domain=domain_set if domain_set is not None else S.Complexes,
                         )
                     )
         else:
             result = _solveset(
                 eqs[0],
                 syms[0],
-                domain=domain,
-                check=check,
-                simplify=simplify,
-                implicit=implicit,
+                domain=domain_set if domain_set is not None else S.Complexes,
             )
 
     elif operation == "linsolve":
@@ -174,23 +184,7 @@ def equation_operation(
         if not syms:
             raise ValueError("Symbols must be provided for linsolve")
 
-        # Convert to augmented matrix form if equations are in list form
-        if all(isinstance(eq, Expr) for eq in eqs):
-            # Equations are already in expression form
-            result = _linsolve(eqs, *syms)
-        else:
-            # Try to convert string equations to matrix form
-            A = []
-            for eq in eqs:
-                if isinstance(eq, str):
-                    if "=" in eq:
-                        left, right = eq.split("=", 1)
-                        A.append(sympify(left) - sympify(right))
-                    else:
-                        A.append(sympify(eq))
-                else:
-                    A.append(eq)
-            result = _linsolve(A, syms)
+        result = _linsolve(eqs, *syms)
 
     elif operation == "nonlinsolve":
         # Nonlinear system solver

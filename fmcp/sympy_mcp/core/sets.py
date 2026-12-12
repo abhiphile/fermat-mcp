@@ -4,11 +4,11 @@ from sympy import (
     FiniteSet as _FiniteSet,
     Union as _Union,
     Intersection as _Intersection,
-    sympify,
     S,
     Basic,
 )
 from sympy.sets import Set
+from fmcp.math_parser import MAX_EXPRESSION_LENGTH, parse_expression
 
 # Define operation types for type hints
 SetOperation = Literal[
@@ -26,12 +26,14 @@ SetOperation = Literal[
 def _parse_set_elements(elements):
     """Parse elements for finite sets."""
     if isinstance(elements, (list, tuple)):
-        return [sympify(x) for x in elements]
+        return [parse_expression(x) for x in elements]
     elif isinstance(elements, str):
+        if len(elements) > MAX_EXPRESSION_LENGTH:
+            raise ValueError("Set input is too long")
         if elements.startswith("{") and elements.endswith("}"):
             elements = elements[1:-1]
-        return [sympify(x.strip()) for x in elements.split(",") if x.strip()]
-    return [sympify(elements)]
+        return [parse_expression(x.strip()) for x in elements.split(",") if x.strip()]
+    return [parse_expression(elements)]
 
 
 def _parse_interval_args(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -39,7 +41,7 @@ def _parse_interval_args(args: Dict[str, Any]) -> Dict[str, Any]:
     parsed = {}
     for key in ["start", "end", "left_open", "right_open"]:
         if key in args:
-            parsed[key] = sympify(args[key]) if key in ["start", "end"] else args[key]
+            parsed[key] = parse_expression(args[key]) if key in ["start", "end"] else args[key]
     return parsed
 
 
@@ -93,7 +95,7 @@ def set_operation(operation: SetOperation, *args, **kwargs) -> Union[Set, bool, 
     elif operation == "interval":
         if args and len(args) == 2 and not kwargs:
             # Handle interval(0, 1) syntax
-            start, end = map(sympify, args)
+            start, end = map(parse_expression, args)
             left_open = kwargs.get("left_open", False)
             right_open = kwargs.get("right_open", False)
         else:
@@ -162,7 +164,7 @@ def set_operation(operation: SetOperation, *args, **kwargs) -> Union[Set, bool, 
 
         # Convert element to a SymPy object if it isn't already
         if not isinstance(element, Basic):
-            element = sympify(element)
+            element = parse_expression(element)
 
         return element in set_obj
 
