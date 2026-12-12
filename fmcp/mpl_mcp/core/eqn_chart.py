@@ -47,11 +47,14 @@ def eqn_chart(
         linestyle: Style of the plot lines
         alpha: Transparency of the plot lines
         dpi: Dots per inch for the output image
-        save: If True, save the figure to a buffer
+        save: Must be False. Plots are returned as images, not saved to disk.
 
     Returns:
         Image: The image object containing the plot
     """
+    if save:
+        raise ValueError("Saving plots to disk is not supported; use the returned image")
+
     # Create a config instance to allow arbitrary types
     _ = PlotConfig()
 
@@ -90,11 +93,5 @@ def eqn_chart(
         buf.seek(0)
     finally:
         plt.close(fig)
-
-    # If save is True, also save to a file
-    if save:
-        with open("equation_plot.png", "wb") as f:
-            f.write(buf.getvalue())
-        buf.seek(0)  # Reset buffer position after reading
 
     return Image(data=buf.read(), format="png")
