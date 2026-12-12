@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import os
+import subprocess
 from pathlib import Path
 import sys
 
@@ -32,6 +33,17 @@ async def test_server_initialization(client):
     assert {tool.name for tool in tools} == EXPECTED_TOOLS
 
 
+def test_invalid_transport_is_rejected():
+    server_path = Path(__file__).resolve().parents[1] / "server.py"
+    env = os.environ.copy()
+    env["FERMAT_MCP_TRANSPORT"] = "invalid"
+    result = subprocess.run(
+        [sys.executable, str(server_path)], env=env, capture_output=True, text=True, timeout=30
+    )
+    assert result.returncode != 0
+    assert "Unsupported transport" in result.stderr
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["legacy", "2026-07-28"])
 @pytest.mark.parametrize("transport", ["stdio", "http"])
@@ -41,7 +53,7 @@ async def test_server_transports(mode, transport, unused_tcp_port):
     if transport == "http":
         env = os.environ.copy()
         env.update(
-            SMITHERY_DEPLOYMENT="1",
+            FERMAT_MCP_TRANSPORT="http",
             HOST="127.0.0.1",
             PORT=str(unused_tcp_port),
             MPLBACKEND="Agg",

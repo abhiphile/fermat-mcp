@@ -32,16 +32,15 @@ def main():
     # Mount and set up all sub-servers first
     asyncio.run(setup())
 
-    # If running inside a Smithery deployment, run the full app over HTTP
-    if os.environ.get("SMITHERY_DEPLOYMENT"):
-        # In containerized Smithery deployments the platform provides a PORT
-        # environment variable (defaults to 8081). Bind to 0.0.0.0 so the
-        # container is reachable from outside.
+    transport = os.environ.get("FERMAT_MCP_TRANSPORT", "stdio")
+    if transport == "http":
         port = int(os.environ.get("PORT", "8081"))
         host = os.environ.get("HOST", "0.0.0.0")
         app.run(transport="http", host=host, port=port)
-    else:
+    elif transport == "stdio":
         app.run(transport="stdio")
+    else:
+        raise ValueError(f"Unsupported transport: {transport}. Use 'stdio' or 'http'.")
 
 
 if __name__ == "__main__":
