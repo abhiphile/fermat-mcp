@@ -86,6 +86,14 @@ Maintain cordial and respectful tone—even when closing or rejecting contributi
   uv run pytest
   ```
 
+- CI runs Ruff, pytest, and a dependency vulnerability audit on pull requests
+  and pushes to `master`. It also runs weekly to catch newly published advisories.
+  To run the audit locally:
+  ```bash
+  uv export --locked --no-hashes --no-emit-project --quiet --output-file /tmp/fermat-requirements.txt
+  uvx --from pip-audit==2.10.1 pip-audit -r /tmp/fermat-requirements.txt
+  ```
+
 ## Publishing to PyPI
 
 Configure a trusted publisher for the `fermat-mcp` project on PyPI with:
