@@ -93,3 +93,16 @@ Maintain cordial and respectful tone—even when closing or rejecting contributi
   uv export --locked --no-hashes --no-emit-project --quiet --output-file /tmp/fermat-requirements.txt
   uvx --from pip-audit==2.10.1 pip-audit -r /tmp/fermat-requirements.txt
   ```
+
+## Publishing to PyPI
+
+Configure a trusted publisher for the `fermat-mcp` project on PyPI with:
+
+- Owner: `abhiphile`
+- Repository: `fermat-mcp`
+- Workflow: `release.yml`
+- Environment: `pypi`
+
+After merging a version update, publish a GitHub release with a tag matching
+the project version (for example, `v0.1.1`). The release workflow tests the
+project, builds distributions, and publishes them using PyPI trusted publishing.

@@ -1,12 +1,12 @@
 import asyncio
 import base64
 import os
+import shutil
 import subprocess
-from pathlib import Path
-import sys
+import sysconfig
 
 from fastmcp import Client
-from fastmcp.client.transports import PythonStdioTransport
+from fastmcp.client.transports import StdioTransport
 import pytest
 
 
@@ -34,11 +34,12 @@ async def test_server_initialization(client):
 
 
 def test_invalid_transport_is_rejected():
-    server_path = Path(__file__).resolve().parents[1] / "server.py"
+    executable = shutil.which("fermat-mcp", path=sysconfig.get_path("scripts"))
+    assert executable is not None
     env = os.environ.copy()
     env["FERMAT_MCP_TRANSPORT"] = "invalid"
     result = subprocess.run(
-        [sys.executable, str(server_path)], env=env, capture_output=True, text=True, timeout=30
+        [executable], env=env, capture_output=True, text=True, timeout=30
     )
     assert result.returncode != 0
     assert "Unsupported transport" in result.stderr
@@ -48,7 +49,8 @@ def test_invalid_transport_is_rejected():
 @pytest.mark.parametrize("mode", ["legacy", "2026-07-28"])
 @pytest.mark.parametrize("transport", ["stdio", "http"])
 async def test_server_transports(mode, transport, unused_tcp_port):
-    server_path = Path(__file__).resolve().parents[1] / "server.py"
+    executable = shutil.which("fermat-mcp", path=sysconfig.get_path("scripts"))
+    assert executable is not None
     process = None
     if transport == "http":
         env = os.environ.copy()
@@ -59,16 +61,15 @@ async def test_server_transports(mode, transport, unused_tcp_port):
             MPLBACKEND="Agg",
         )
         process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            str(server_path),
+            executable,
             env=env,
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
         )
         target = f"http://127.0.0.1:{unused_tcp_port}/mcp"
     else:
-        target = PythonStdioTransport(
-            server_path, env={"MPLBACKEND": "Agg"}, keep_alive=False
+        target = StdioTransport(
+            executable, args=[], env={"MPLBACKEND": "Agg"}, keep_alive=False
         )
 
     try:
