@@ -153,9 +153,13 @@ def numerical_operation(
         return float(np.linalg.det(a_array))
     elif operation == "eig":
         vals, vecs = np.linalg.eig(a_array)
+        if np.all(np.imag(vals) == 0) and np.all(np.imag(vecs) == 0):
+            vals, vecs = vals.real, vecs.real
         return {"eigenvalues": vals.tolist(), "eigenvectors": vecs.tolist()}
     elif operation == "eigenvals":
         vals = np.linalg.eigvals(a_array)
+        if np.all(np.imag(vals) == 0):
+            vals = vals.real
         return vals.tolist()
     elif operation == "solve":
         return np.linalg.solve(a_array, b_array).tolist()

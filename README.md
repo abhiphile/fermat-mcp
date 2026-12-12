@@ -42,82 +42,60 @@ This project provides a FastMCP server for mathematical computations, including 
 
 ## Setup
 
-### Requirements
-
-- Python 3.13 or higher (see [Python Download](https://www.python.org/downloads/))
-
-- uv (To install uv follow [uv Installation](https://docs.astral.sh/uv/getting-started/installation/))
-
-- FastMCP 4.2.8 or newer within the 4.x series (installed by uv)
-
-#### Clone the repository
-
-```bash
-git clone https://github.com/abhiphile/fermat-mcp
-```
-
-### Visual Studio Code, Windsurf
-You can find the `mcp.json` file in the
-MCP: Open User Configuration or MCP: Open Workspace Configuration
-
-![vs-code-1](public/images/vs-code-1.png)
-
-Add the following to your `mcp.json`:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+configure your MCP client to install and run Fermat from PyPI. For VS Code,
+add this to your `mcp.json`:
 
 ```json
 {
-  "mcpServers": {
+  "servers": {
     "fmcp": {
-      "command": "bash",
-      "args": ["MCP_SERVER_ABSOLUTE_PATH/setup.sh"],
-      "description": "fmcp server is for mathematical computations, including numerical and symbolic calculations, as well as plotting."
+      "command": "uvx",
+      "args": ["--from", "fermat-mcp>=0.1.1,<0.2", "fermat-mcp"]
     }
   }
 }
 ```
 
-### Claude (Anthropic)
-
-If you're using Claude or the Anthropic MCP client, add this working MCP configuration to your `mcp.json` (update the directory path to your local clone):
+For clients such as Windsurf, Claude, and Gemini CLI, use:
 
 ```json
 {
   "mcpServers": {
     "fmcp": {
-      "command": "uv",
+      "command": "uvx",
       "args": [
-        "--directory",
-        "/home/ty/Repositories/fermat-mcp",
-        "run",
-        "--no-dev",
-        "server.py"
+        "--from",
+        "fermat-mcp>=0.1.1,<0.2",
+        "fermat-mcp"
       ]
     }
   }
 }
 ```
 
-### Gemini CLI
-- Open your Gemini settings JSON located in ~/.gemini/settings.json where ~ is your home directory.
+uv installs the package and its dependencies in an isolated environment;
+Python 3.13 or newer is required.
 
-- Add the following to your settings.json:
-
-```json
-{
-  "mcpServers": {
-    "fmcp": {
-      "command": "bash",
-      "args": ["MCP_SERVER_ABSOLUTE_PATH/setup.sh"],
-      "description": "fmcp server is for mathematical computations, including numerical and symbolic calculations, as well as plotting."
-    }
-  }
-}
-```
-
-The default transport is stdio. To run over HTTP from the project directory:
+Alternatively, install the command into a Python environment:
 
 ```bash
-FERMAT_MCP_TRANSPORT=http HOST=127.0.0.1 PORT=8081 uv run --no-dev python server.py
+python -m pip install "fermat-mcp>=0.1.1,<0.2"
+```
+
+Then configure the client to use `fermat-mcp` as its command.
+
+For development from a clone:
+
+```bash
+uv sync
+uv run fermat-mcp
+```
+
+The default transport is stdio. To run over HTTP instead:
+
+```bash
+FERMAT_MCP_TRANSPORT=http HOST=127.0.0.1 PORT=8081 uv run fermat-mcp
 ```
 
 The HTTP endpoint is `/mcp`. If `HOST` is omitted, the server binds to

@@ -139,6 +139,26 @@ async def test_numerical_operations(client):
     )
     assert len(response.data) == 2
     assert all(isinstance(x, (float, complex)) for x in response.data)
+    assert sorted(response.data) == pytest.approx([2.0, 5.0])
+
+    response = await client.call_tool(
+        "numpy_mcp_numerical_operation",
+        {"operation": "eig", "a": [[4, 1], [2, 3]]},
+    )
+    assert sorted(response.data["eigenvalues"]) == pytest.approx([2.0, 5.0])
+    assert all(
+        isinstance(value, float)
+        for row in response.data["eigenvectors"]
+        for value in row
+    )
+
+    response = await client.call_tool(
+        "numpy_mcp_numerical_operation",
+        {"operation": "eigenvals", "a": [[0, -1], [1, 0]]},
+    )
+    assert sorted(complex(value).imag for value in response.data) == pytest.approx(
+        [-1.0, 1.0]
+    )
 
     # Test solving linear system
     response = await client.call_tool(
