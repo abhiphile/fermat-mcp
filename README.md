@@ -1,6 +1,4 @@
 # Fermat MCP
-[![smithery badge](https://smithery.ai/badge/@abhiphile/fermat-mcp)](https://smithery.ai/server/@abhiphile/fermat-mcp)
-
 [![Verified on MseeP](https://mseep.ai/badge.svg)](https://mseep.ai/app/16469d0f-0c4a-4b35-babf-4666107251f5)
 
 
@@ -116,6 +114,15 @@ If you're using Claude or the Anthropic MCP client, add this working MCP configu
 }
 ```
 
+The default transport is stdio. To run over HTTP from the project directory:
+
+```bash
+FERMAT_MCP_TRANSPORT=http HOST=127.0.0.1 PORT=8081 uv run --no-dev python server.py
+```
+
+The HTTP endpoint is `/mcp`. If `HOST` is omitted, the server binds to
+`0.0.0.0`; HTTP has no built-in authentication, so restrict network access.
+
 ### Mathematical expression syntax
 
 Expressions support numbers, symbols, parentheses, `+`, `-`, `*`, `/`,
@@ -128,14 +135,6 @@ syntax nodes; oversized integers and exponents are rejected.
 
 These checks do not sandbox computations or prevent all resource exhaustion.
 Only expose the server to trusted clients and use deployment-level limits.
-
-### Installing via Smithery
-
-To install Fermat MCP for local usage automatically via [Smithery](https://smithery.ai/server/@abhiphile/fermat-mcp):
-
-```bash
-npx -y @smithery/cli install @abhiphile/fermat-mcp --client gemini
-```
 
 ### Example Usage
 - Using Gemini CLI
